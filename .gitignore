@@ -1,0 +1,20 @@
+# macOS
+.DS_Store
+._*
+.AppleDouble
+.LSOverride
+Icon?
+
+# Editoren
+.vscode/
+.idea/
+*.swp
+*~
+
+# Node (falls spaeter genutzt)
+node_modules/
+npm-debug.log*
+
+# Umgebung / Secrets
+.env
+.env.*

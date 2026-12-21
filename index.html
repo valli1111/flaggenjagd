@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Flaggenjagd – das Flaggenquiz</title>
+    <link rel="stylesheet" href="css/style.css">
+    <!-- defer: Die Skripte laufen erst, wenn das HTML fertig geladen ist, und zwar in dieser Reihenfolge -->
+    <script src="js/storage.js" defer></script>
+    <script src="js/api.js" defer></script>
+    <script src="js/quiz.js" defer></script>
+    <script src="js/lexicon.js" defer></script>
+    <script src="js/highscores.js" defer></script>
+    <script src="js/settings.js" defer></script>
+    <script src="js/app.js" defer></script>
+</head>
+<body>
+    <header class="site-header">
+        <h1 class="logo">Flaggenjagd</h1>
+        <nav class="main-nav" aria-label="Hauptnavigation">
+            <ul class="nav-list">
+                <li><a class="nav-link" href="#quiz">Quiz</a></li>
+                <li><a class="nav-link" href="#lexicon">Länderlexikon</a></li>
+                <li><a class="nav-link" href="#highscores">Bestenliste</a></li>
+                <li><a class="nav-link" href="#settings">Einstellungen</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="content">
+        <!-- Ladezustand und Fehler beim Laden der Länderdaten (Erweiterung E1) -->
+        <div class="load-box">
+            <p id="load-status" class="load-status" role="status">Länderdaten werden geladen …</p>
+            <button id="retry-button" class="button" type="button" hidden>Erneut versuchen</button>
+        </div>
+
+        <!-- Ansicht 1: Quiz -->
+        <section id="quiz" class="view" aria-labelledby="quiz-title">
+            <h2 id="quiz-title">Quiz</h2>
+
+            <div id="quiz-start" class="panel">
+                <p>Erkennst du das Land an seiner Flagge? Wähle aus vier Antworten die richtige.
+                    Für jede richtige Antwort gibt es 10 Punkte, wer schnell ist, bekommt bis zu 5 Bonuspunkte.</p>
+                <p>Tipp: Du kannst auch mit den Tasten 1 bis 4 antworten.</p>
+                <p id="player-info"></p>
+                <button id="start-button" class="button" type="button" disabled>Quiz starten</button>
+            </div>
+
+            <div id="quiz-game" class="panel" hidden>
+                <div class="quiz-info">
+                    <p id="question-counter">Frage 1 von 10</p>
+                    <p id="score-display">Punkte: 0</p>
+                </div>
+                <div id="flag-box" class="flag-box"></div>
+                <div id="answer-buttons" class="answer-buttons"></div>
+                <p id="feedback" class="feedback" aria-live="polite"></p>
+            </div>
+
+            <div id="quiz-result" class="panel" hidden>
+                <h3>Ergebnis</h3>
+                <p id="result-text"></p>
+                <button id="restart-button" class="button" type="button">Nochmal spielen</button>
+            </div>
+        </section>
+
+        <!-- Ansicht 2: Länderlexikon -->
+        <section id="lexicon" class="view" aria-labelledby="lexicon-title" hidden>
+            <h2 id="lexicon-title">Länderlexikon</h2>
+            <div class="toolbar">
+                <label class="field">
+                    Land suchen
+                    <input id="lexicon-search" type="search" placeholder="z. B. Österreich">
+                </label>
+                <label class="field">
+                    Sortierung
+                    <select id="lexicon-sort">
+                        <option value="asc">A bis Z</option>
+                        <option value="desc">Z bis A</option>
+                    </select>
+                </label>
+            </div>
+            <p id="lexicon-count" class="count"></p>
+            <ul id="country-list" class="country-list"></ul>
+        </section>
+
+        <!-- Ansicht 3: Bestenliste -->
+        <section id="highscores" class="view" aria-labelledby="highscores-title" hidden>
+            <h2 id="highscores-title">Bestenliste</h2>
+            <div class="toolbar">
+                <label class="field">
+                    Name suchen
+                    <input id="highscore-search" type="search" placeholder="Spielername">
+                </label>
+                <label class="field">
+                    Sortierung
+                    <select id="highscore-sort">
+                        <option value="score">Meiste Punkte zuerst</option>
+                        <option value="date">Neueste zuerst</option>
+                    </select>
+                </label>
+                <label class="field checkbox-field">
+                    <input id="highscore-own" type="checkbox">
+                    Nur meine Ergebnisse
+                </label>
+            </div>
+            <table class="highscore-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Platz</th>
+                        <th scope="col">Name</th>
+                        <th scope="col">Punkte</th>
+                        <th scope="col">Richtig</th>
+                        <th scope="col">Datum</th>
+                    </tr>
+                </thead>
+                <tbody id="highscore-body"></tbody>
+            </table>
+            <button id="clear-highscores-button" class="button button-secondary" type="button">Bestenliste löschen</button>
+        </section>
+
+        <!-- Ansicht 4: Einstellungen -->
+        <section id="settings" class="view" aria-labelledby="settings-title" hidden>
+            <h2 id="settings-title">Einstellungen</h2>
+            <form id="settings-form" class="panel settings-form" novalidate>
+                <div class="form-row">
+                    <label for="player-name">Spielername</label>
+                    <input id="player-name" name="playerName" type="text" maxlength="15" autocomplete="nickname">
+                    <p id="player-name-error" class="error-message" aria-live="polite"></p>
+                </div>
+                <div class="form-row">
+                    <label for="question-count">Anzahl der Fragen (5 bis 30)</label>
+                    <input id="question-count" name="questionCount" type="number" min="5" max="30" step="1">
+                    <p id="question-count-error" class="error-message" aria-live="polite"></p>
+                </div>
+                <button class="button" type="submit">Speichern</button>
+                <p id="settings-success" class="success-message" aria-live="polite"></p>
+            </form>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <p>Flaggen und Ländernamen von <a href="https://flagpedia.net">flagpedia.net</a> (flagcdn.com).
+            Schulprojekt Webentwicklung 2026/27.</p>
+    </footer>
+</body>
+</html>
